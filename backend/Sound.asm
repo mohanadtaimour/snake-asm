@@ -12,6 +12,7 @@ INCLUDE SnakeDefs.inc
 Beep PROTO, dwFreq:DWORD, dwDuration:DWORD
 CreateThread PROTO STDCALL, lpThreadAttributes:DWORD, dwStackSize:DWORD, lpStartAddress:DWORD, lpParameter:DWORD, dwCreationFlags:DWORD, lpThreadId:DWORD
 Sleep PROTO STDCALL, dwMilliseconds:DWORD
+CloseHandle PROTO STDCALL, hObject:DWORD
 
 MELODY_NOTES = 16
 
@@ -90,6 +91,48 @@ ToggleMusic PROC
 ToggleMusic ENDP
 
 ;---------------------------------------------------------------------
+SfxThreadProc PROC lpParam:DWORD
+;
+; Plays one short sound effect on its own worker thread so the game
+; loop never waits for the Beep call.
+; Receives: lpParam = 1 eat, 2 bonus, 3 poison
+; Returns:  EAX = 0 (thread exit code)
+;---------------------------------------------------------------------
+    pushad                             ; save all registers for the thread procedure
+    mov eax, lpParam                   ; EAX holds the requested effect number
+    cmp eax, 1                         ; is this the eat effect?
+    jne SfxNotEat                      ; no: check the next effect
+    INVOKE Beep, 880, 40               ; play the 880 Hz eat tone for 40 ms
+    jmp SfxDone                        ; finish the effect
+SfxNotEat:
+    cmp eax, 2                         ; is this the bonus effect?
+    jne SfxNotBonus                    ; no: it is the poison effect
+    INVOKE Beep, 1200, 60              ; play the first rising tone
+    INVOKE Beep, 1500, 60              ; play the second rising tone
+    jmp SfxDone                        ; finish the effect
+SfxNotBonus:
+    INVOKE Beep, 200, 150              ; play the low poison tone
+SfxDone:
+    popad                              ; restore all registers for the thread procedure
+    mov eax, 0                         ; return a zero thread exit code
+    ret                                ; end the effect thread
+SfxThreadProc ENDP
+
+;---------------------------------------------------------------------
+StartSfx PROC PRIVATE
+;
+; Starts a sound-effect worker thread without waiting for it.
+; Receives: EAX = effect number (1 eat, 2 bonus, 3 poison)
+; Returns:  nothing (all registers are preserved)
+;---------------------------------------------------------------------
+    pushad                             ; save all registers for the caller
+    INVOKE CreateThread, 0, 0, ADDR SfxThreadProc, eax, 0, 0 ; start the effect thread
+    INVOKE CloseHandle, eax            ; release the thread handle, the thread keeps running
+    popad                              ; restore all registers for the caller
+    ret                                ; return immediately to the game loop
+StartSfx ENDP
+
+;---------------------------------------------------------------------
 PlayEatSound PROC
 ;
 ; Plays a short high tone when the snake eats food.
@@ -97,7 +140,8 @@ PlayEatSound PROC
 ; Returns:  nothing (all registers are preserved)
 ;---------------------------------------------------------------------
 	pushad                          ; save all registers for the caller
-	INVOKE Beep, 880, 40             ; play the 880 Hz eat tone for 40 ms
+	mov eax, 1                      ; effect 1 is the eat tone
+	call StartSfx                   ; play it on a worker thread without blocking
 	popad                           ; restore all registers
 	ret                             ; return to the caller
 PlayEatSound ENDP
@@ -125,8 +169,8 @@ PlayBonusSound PROC
 ; Returns:  nothing (all registers are preserved)
 ;---------------------------------------------------------------------
 	pushad                          ; save all registers for the caller
-	INVOKE Beep, 1200, 60            ; play the first rising tone
-	INVOKE Beep, 1500, 60            ; play the second rising tone
+	mov eax, 2                      ; effect 2 is the two rising bonus tones
+	call StartSfx                   ; play them on a worker thread without blocking
 	popad                           ; restore all registers
 	ret                             ; return to the caller
 PlayBonusSound ENDP
@@ -139,7 +183,8 @@ PlayPoisonSound PROC
 ; Returns:  nothing (all registers are preserved)
 ;---------------------------------------------------------------------
 	pushad                          ; save all registers for the caller
-	INVOKE Beep, 200, 150            ; play the low poison tone
+	mov eax, 3                      ; effect 3 is the low poison tone
+	call StartSfx                   ; play it on a worker thread without blocking
 	popad                           ; restore all registers
 	ret                             ; return to the caller
 PlayPoisonSound ENDP
