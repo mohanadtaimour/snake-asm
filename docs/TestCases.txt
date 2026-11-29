@@ -36,7 +36,7 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 19 | SetDifficulty | Call with DIFF_EASY, DIFF_NORMAL and DIFF_HARD | startDelay/delayStep become 200/10, 150/15 and 100/12 | 
 20 | SetDifficulty invalid | Call with 3 and -1 | Difficulty, startDelay and delayStep stay unchanged | 
 21 | Difficulty in a new game | Set Hard, call InitGame | tickDelay is 100 | 
-22 | PlaceObstacles | Set obstaclesOn to 1, then call PlaceObstacles 200 times | Count is OBSTACLE_COUNT, no duplicates, none in the three start-corridor rows |
+22 | PlaceObstacles | Call PlaceObstacles 200 times | Count is OBSTACLE_COUNT, no duplicates, none in the three start-corridor rows | 
 23 | Obstacle hit | Put an obstacle in the next head cell | TICK_DIED and STATE_GAMEOVER | 
 24 | IsCellBlocked | Test snake, obstacle, food and special cells and a free cell | 1 for the first four, 0 for the free cell | 
 25 | Golden food | Set foodType FOOD_GOLDEN at level 1 and eat | Score +30, length +1, one food eaten | 
@@ -46,8 +46,6 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 29 | Special expiry | Give a special 100 ms left and tick with tickDelay 150 | specialType becomes SPECIAL_NONE | 
 30 | Special timer paused | Set STATE_PAUSED and call GameTick | specialTimeLeft does not change | 
 31 | Special spawn | Eat the third food with no special active | A special item appears on a free cell | 
-32 | ToggleObstacles | Start with obstaclesOn 1, toggle twice | obstaclesOn changes to 0 and back to 1 |
-33 | PlaceObstacles disabled | Set obstaclesOn to 0 and call PlaceObstacles | obstacleCount is 0 |
 
 Display.asm
 Test number | What is tested | Input or setup | Expected output | Actual output
@@ -55,8 +53,8 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 2 | DrawHUD score 99 | Set score 99 and call DrawHUD | Score 99 printed in yellow with no extras | 
 3 | DrawHUD 99 to 100 | Set score 100 and call DrawHUD | Score 100 printed and old text is fully replaced | 
 4 | DrawHUD 100 to 90 | Set score 90 and call DrawHUD | No stray hundred digit remains | 
-5 | DrawSnake | Normal 3-segment snake | Snake uses 2 console columns per cell; yellow head "oo", body cells striped green and light green by cell position |
-6 | DrawFood | Valid food positions with even/odd parity and golden food | Apple or tangerine emoji for normal food, lemon emoji for golden food |
+5 | DrawSnake | Normal 3-segment snake | Yellow head O, body cells striped green and light green by cell position | 
+6 | DrawFood | Valid food position, normal and golden | Red @ for normal food, yellow $ for golden food | 
 7 | DrawFrame normal | TICK_OK normal move | Tail erased, segment 1 and head redrawn | 
 8 | DrawFrame eat | TICK_ATE move | Frame updates and food and HUD redraw | 
 9 | DrawMenu | Call DrawMenu | SNAKE title, high score, choices and controls visible | 
@@ -64,19 +62,12 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 11 | DrawGameOver record | EAX = 1 | NEW HIGH SCORE also appears | 
 12 | DrawPaused | EAX = 1 then 0 | PAUSED appears and spaces hide it (no longer used by Main) | 
 13 | DrawObstacles | Place obstacles and call it | Gray blocks at every obstacle cell | 
-14 | DrawSpecial | Bonus then poison, then SPECIAL_NONE | Cherries and blueberries pulse; mushroom and skull flicker; old cell is erased when gone |
+14 | DrawSpecial | Bonus then poison, then SPECIAL_NONE | % in cyan, X in magenta, old cell erased when gone | 
 15 | DrawSpecial blink | specialTimeLeft below 2000 | Item blinks every 250 ms | 
 16 | DrawCountdown | EAX = 3, 2, 1, then 0 | Digit shown above the snake, then erased | 
 17 | DrawPauseMenu | EAX = 0, 1, 2 | Box with PAUSED and three items; selected item is yellow with > | 
 18 | DrawDifficulty | Select each difficulty | Chosen name is yellow, others white | 
 19 | DrawFrame special | TICK_BONUS and TICK_POISON | HUD refreshes; special item erased and head not erased | 
-20 | DrawObstacleOption | Set On and Off, then draw the option | Selected choice is yellow |
-21 | Direction-aware head | Move in all 4 directions | Head shows ^^ (up), o> (right), vv (down), <o (left) |
-22 | Green theme | Select Green, draw menu and snake, restart | Menu shows Green, body stripes green/light green by position, theme stays Green after restart |
-23 | Rainbow theme | Select Rainbow, draw menu and snake, restart | Menu shows Rainbow, body uses six position-based colors, theme stays Rainbow after restart |
-24 | Blue theme | Select Blue, draw menu and snake, restart | Menu shows Blue, body stripes blue/cyan by position, theme stays Blue after restart |
-25 | Death flash | Crash into a wall and into yourself | Snake flashes red 3 times, then the game-over panel appears |
-26 | Emoji fruit | Draw each food and special item type | Each type shows its emoji and fits inside one board cell (2 columns) |
 
 Input.asm
 Test number | What is tested | Input or setup | Expected output | Actual output
@@ -96,7 +87,6 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 14 | WaitGameOverChoice | Press ENTER, R, r, then ESC | MENU_PLAY for the first three, MENU_QUIT for ESC | 
 15 | RunPauseMenu navigation | Press Down, Down, Down, Up | Selection wraps: Restart, Quit, Resume, Quit | 
 16 | RunPauseMenu choices | Press ENTER on each item; press P; press ESC | Returns PAUSE_RESUME, PAUSE_RESTART, PAUSE_QUIT; P and ESC return PAUSE_RESUME | 
-17 | MenuInput O key | Press O or o in the menu | Toggles and redraws the line; menu keeps waiting |
 
 Sound.asm
 Test number | What is tested | Input or setup | Expected output | Actual output
@@ -137,5 +127,3 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 25 | Special items | Eat the third food, then wait 6 seconds | A bonus or poison item appears, blinks near the end and vanishes | 
 26 | Poison and bonus | Eat each special item | Score drops by 20 (not below 0) or rises by 50 times the level | 
 27 | Music toggle | Press M during play | Music stops and starts | 
-28 | Obstacles off | Press O in the menu so it shows Off, then play | No gray blocks appear |
-29 | Obstacles on | Press O so it shows On, then play | Eight gray blocks appear and hitting one ends the game |
