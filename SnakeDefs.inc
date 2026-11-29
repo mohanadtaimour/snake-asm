@@ -5,8 +5,8 @@
 ; =====================================================================
 
 ; ---------- Board size (playable cells, walls are OUTSIDE this area) ----------
-BOARD_WIDTH   = 40          ; columns 0 .. 39
-BOARD_HEIGHT  = 20          ; rows    0 .. 19
+BOARD_WIDTH   = 24          ; columns 0 .. 23
+BOARD_HEIGHT  = 24          ; rows    0 .. 23
 MAX_SNAKE_LEN = 200         ; maximum number of snake segments
 MAX_OBSTACLES = 15          ; maximum number of fixed obstacles
 OBSTACLE_COUNT = 8          ; number of obstacles placed each round
@@ -18,6 +18,11 @@ DIR_RIGHT = 1
 DIR_DOWN  = 2
 DIR_LEFT  = 3
 ; Note: opposite direction = (dir + 2) AND 3
+
+THEME_GREEN = 0
+THEME_RAINBOW = 1
+THEME_BLUE = 2
+THEME_COUNT = 3
 
 ; ---------- Game states ----------
 STATE_MENU     = 0
@@ -126,13 +131,20 @@ PlayGoBeep PROTO
 StartMusic PROTO
 ToggleMusic PROTO
 
-; ---------- Screen layout (console is 80 columns x 25 rows) ----------
-; Board cell (x, y) is drawn at screen column (x + OFFSET_X), row (y + OFFSET_Y).
-OFFSET_X = 1
-OFFSET_Y = 3
-HUD_ROW = 0
-MSG_ROW = 24
-; The border is drawn on screen columns 0 and BOARD_WIDTH+1, and on screen rows OFFSET_Y-1 and OFFSET_Y+BOARD_HEIGHT.
+; ---------- Screen layout ----------
+; All coordinates are relative to a layout block that is centered in the console window.
+; Board cell (x, y) is drawn at layout column OFFSET_X + x * CELL_W (and the column after it) and layout row y + OFFSET_Y.
+; The left and right walls are 2 columns wide.
+CELL_W   = 2                                               ; console columns per board cell
+LAYOUT_W = 84                                              ; fixed width, menus and panels were designed for 84
+OFFSET_X = (LAYOUT_W - BOARD_WIDTH * CELL_W) / 2           ; board is centered inside the layout
+OFFSET_Y = 3                                               ; layout rows before the board
+HUD_ROW  = 0                                               ; HUD layout row
+MSG_ROW  = OFFSET_Y + BOARD_HEIGHT + 1                    ; message layout row below the board
+LAYOUT_H = MSG_ROW + 1                                     ; total layout height
+BORDER_X = OFFSET_X - 2                                   ; first column of the left wall
+BORDER_W = BOARD_WIDTH * CELL_W + 4                        ; total wall width in columns
+; The border uses columns BORDER_X through BORDER_X + BORDER_W - 1, and rows OFFSET_Y-1 and OFFSET_Y+BOARD_HEIGHT.
 
 ; ---------- Results returned by ReadInput ----------
 INPUT_NONE = 0
@@ -152,9 +164,14 @@ DrawObstacles PROTO
 DrawAll PROTO
 DrawCountdown PROTO
 DrawFrame PROTO
+SetupConsole PROTO
+GotoLayout PROTO
 DrawMenu PROTO
 DrawDifficulty PROTO
 DrawObstacleOption PROTO
+CycleSnakeTheme PROTO
+DrawThemeOption PROTO
+FlashSnake PROTO
 DrawGameOver PROTO
 DrawPaused PROTO
 DrawPauseMenu PROTO

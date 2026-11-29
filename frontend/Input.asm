@@ -247,6 +247,10 @@ MenuInputLoop:
 	je MenuToggleObstacles             ; yes: update and redraw the option
 	cmp al, 'o'                         ; did the player toggle obstacles?
 	je MenuToggleObstacles             ; yes: update and redraw the option
+	cmp al, 'T'                         ; did the player cycle the snake theme?
+	je MenuCycleSnakeTheme             ; yes: update and redraw the option
+	cmp al, 't'                         ; did the player cycle the snake theme?
+	je MenuCycleSnakeTheme             ; yes: update and redraw the option
 	jmp MenuInputLoop                  ; ignore any other key
 
 MenuChooseEasy:
@@ -270,6 +274,11 @@ MenuChooseHard:
 MenuToggleObstacles:
 	call ToggleObstacles               ; switch obstacle generation on or off
 	call DrawObstacleOption            ; update the menu option line
+	jmp MenuInputLoop                  ; continue waiting for a menu choice
+
+MenuCycleSnakeTheme:
+	call CycleSnakeTheme               ; advance the snake color theme
+	call DrawThemeOption               ; update the menu theme line
 	jmp MenuInputLoop                  ; continue waiting for a menu choice
 
 MenuPlayChoice:

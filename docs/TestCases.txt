@@ -55,8 +55,8 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 2 | DrawHUD score 99 | Set score 99 and call DrawHUD | Score 99 printed in yellow with no extras | 
 3 | DrawHUD 99 to 100 | Set score 100 and call DrawHUD | Score 100 printed and old text is fully replaced | 
 4 | DrawHUD 100 to 90 | Set score 90 and call DrawHUD | No stray hundred digit remains | 
-5 | DrawSnake | Normal 3-segment snake | Yellow head O, body cells striped green and light green by cell position | 
-6 | DrawFood | Valid food position, normal and golden | Red @ for normal food, yellow $ for golden food | 
+5 | DrawSnake | Normal 3-segment snake | Snake uses 2 console columns per cell; yellow head "oo", body cells striped green and light green by cell position |
+6 | DrawFood | Valid food positions with even/odd parity and golden food | Apple or tangerine emoji for normal food, lemon emoji for golden food |
 7 | DrawFrame normal | TICK_OK normal move | Tail erased, segment 1 and head redrawn | 
 8 | DrawFrame eat | TICK_ATE move | Frame updates and food and HUD redraw | 
 9 | DrawMenu | Call DrawMenu | SNAKE title, high score, choices and controls visible | 
@@ -64,13 +64,19 @@ Test number | What is tested | Input or setup | Expected output | Actual output
 11 | DrawGameOver record | EAX = 1 | NEW HIGH SCORE also appears | 
 12 | DrawPaused | EAX = 1 then 0 | PAUSED appears and spaces hide it (no longer used by Main) | 
 13 | DrawObstacles | Place obstacles and call it | Gray blocks at every obstacle cell | 
-14 | DrawSpecial | Bonus then poison, then SPECIAL_NONE | % in cyan, X in magenta, old cell erased when gone | 
+14 | DrawSpecial | Bonus then poison, then SPECIAL_NONE | Cherries and blueberries pulse; mushroom and skull flicker; old cell is erased when gone |
 15 | DrawSpecial blink | specialTimeLeft below 2000 | Item blinks every 250 ms | 
 16 | DrawCountdown | EAX = 3, 2, 1, then 0 | Digit shown above the snake, then erased | 
 17 | DrawPauseMenu | EAX = 0, 1, 2 | Box with PAUSED and three items; selected item is yellow with > | 
 18 | DrawDifficulty | Select each difficulty | Chosen name is yellow, others white | 
 19 | DrawFrame special | TICK_BONUS and TICK_POISON | HUD refreshes; special item erased and head not erased | 
 20 | DrawObstacleOption | Set On and Off, then draw the option | Selected choice is yellow |
+21 | Direction-aware head | Move in all 4 directions | Head shows ^^ (up), o> (right), vv (down), <o (left) |
+22 | Green theme | Select Green, draw menu and snake, restart | Menu shows Green, body stripes green/light green by position, theme stays Green after restart |
+23 | Rainbow theme | Select Rainbow, draw menu and snake, restart | Menu shows Rainbow, body uses six position-based colors, theme stays Rainbow after restart |
+24 | Blue theme | Select Blue, draw menu and snake, restart | Menu shows Blue, body stripes blue/cyan by position, theme stays Blue after restart |
+25 | Death flash | Crash into a wall and into yourself | Snake flashes red 3 times, then the game-over panel appears |
+26 | Emoji fruit | Draw each food and special item type | Each type shows its emoji and fits inside one board cell (2 columns) |
 
 Input.asm
 Test number | What is tested | Input or setup | Expected output | Actual output

@@ -10,6 +10,9 @@ Computer Architecture 26EEC5303 Snake game using 32-bit x86 MASM and Irvine32.
 - Pause menu (Resume, Restart, Quit to menu) and an R key to play again after game over.
 - Game-over stats screen with a NEW HIGH SCORE message and a saved high score.
 - Sound effects and looping background music using the Win32 Beep function.
+- Direction-aware head: the head changes with the direction of travel.
+- Snake color themes: Green, Rainbow and Blue.
+- Death flash: the snake flashes red three times when it dies.
 - Cartoon look made only from plain ASCII characters and colors.
 
 ## Requirements
@@ -53,6 +56,7 @@ Main menu:
 - ENTER: play
 - 1, 2, 3: choose Easy, Normal or Hard
 - O: turn obstacles on or off
+- T = change snake color (Green / Rainbow / Blue)
 - ESC: quit
 
 During play:
@@ -81,11 +85,9 @@ Difficulty sets the move delay. The delay shrinks every level and never goes bel
 | Hard | 100 ms | 12 ms |
 
 Food and items:
-- Normal food (red @): 10 points times the level.
-- Golden food (yellow $): about one food in five, worth 3 times the normal points.
-- Every third food eaten, a timed special item appears for 6 seconds and blinks in its last 2 seconds:
-  - Bonus (cyan %): 50 points times the level.
-  - Poison (magenta X): minus 20 points, never below 0.
+- Apple/orange = normal food, lemon = golden food (3x), cherries/blueberries pulsing = bonus, mushroom/skull flickering = poison.
+- Fruit graphics use emoji and need Windows Terminal.
+- Every third food eaten, a timed special item appears for 6 seconds and blinks in its last 2 seconds, worth 50 points times the level for bonus or subtracting 20 points for poison (never below 0).
   - Special items do not grow the snake and do not count toward levels.
 - The level goes up every 5 normal or golden foods.
 - Obstacles (eight fixed gray blocks) appear only when the Obstacles option is On; it does not depend on the difficulty; the three rows around the snake's start row stay clear. Hitting an obstacle, a wall or your own body ends the game.

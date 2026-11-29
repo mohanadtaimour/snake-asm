@@ -23,6 +23,7 @@ main PROC
 ; Receives: nothing
 ; Returns:  nothing
 ;---------------------------------------------------------------------
+	call SetupConsole                  ; center the layout block before drawing
 	call LoadHighScore                 ; load the record once before the menu
 	call StartMusic                     ; start the background music worker
 
@@ -77,7 +78,11 @@ WaitLoop:
 	call GameTick                      ; run one backend game tick
 	cmp eax, TICK_DIED                 ; did the snake die?
 	jne CheckEatSound                  ; no: check for an eating result
+	call FlashSnake                    ; flash the snake before game over
 	call PlayDieSound                  ; play the death tones
+DrainDeathFlashKeys:
+	call ReadKey                       ; inspect the keyboard buffer directly
+	jnz DrainDeathFlashKeys            ; discard keys pressed during the flash
 	jmp GameOverScreen                 ; show the game-over screen
 
 CheckEatSound:
@@ -143,7 +148,7 @@ ShowGameOver:
 ExitGame:
 	mov dl, 0                          ; park the goodbye column at zero
 	mov dh, MSG_ROW                    ; print below the board message row
-	call Gotoxy                        ; move the console cursor
+	call GotoLayout                    ; move the console cursor to the layout position
 	mov eax, white + (black * 16)      ; reset to white on black
 	call SetTextColor                  ; restore the normal console color
 	mov edx, OFFSET goodbyeText        ; EDX points to the goodbye text
