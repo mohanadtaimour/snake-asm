@@ -18,13 +18,27 @@ Computer Architecture 26EEC5303 Snake game using 32-bit x86 MASM and Irvine32.
 ## Requirements
 
 - Visual Studio 2026 (toolset v145) is required, or retarget the project for another installed Visual Studio version: right-click the project, choose Properties, open General, and change Platform Toolset.
-- Irvine32 must be installed at c:\Irvine.
+- Irvine32 is bundled in the Irvine folder (C:\Irvine is used only as a fallback).
 
 ## Build and run
 
 1. Open Project.sln.
 2. Choose Debug and Win32.
 3. Press Ctrl+F5 to build and run.
+
+The Irvine32 library files are bundled in the Irvine folder, so the project builds on any laptop with Visual Studio and the C++ desktop workload, even without C:\Irvine.
+
+## Build and run from the command line
+
+Open "Developer Command Prompt for VS" (a plain cmd window does not have msbuild), then:
+
+```
+cd /d <folder that contains Project.sln>
+msbuild Project.sln /t:Rebuild /p:Configuration=Release /p:Platform=Win32
+Release\Project.exe
+```
+
+The project uses the Visual Studio 2026 toolset (v145). With Visual Studio 2022, add /p:PlatformToolset=v143 to the msbuild line, or accept "Retarget" when opening the solution. Run the game in Windows Terminal so the fruit emoji display correctly.
 
 ## Files
 
@@ -42,6 +56,7 @@ The backend folder holds the snake engine, game rules and sound with their tests
 - backend\TestGame.asm - Member 2 owns the game-rule unit tests.
 - frontend\TestInput.asm - Member 2 owns the keyboard input test.
 - docs\TestCases.txt - test plan with expected results.
+- Irvine\ - bundled copy of the Irvine32 library (Irvine32.inc, Irvine32.lib, SmallWin.inc, VirtualKeys.inc, Macros.inc, Kernel32.Lib, User32.Lib).
 - highscore.dat is created next to the running program.
 
 ## Tests
